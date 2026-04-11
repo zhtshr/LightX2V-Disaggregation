@@ -1,0 +1,6 @@
+Text Encoder compute, ~0.26s, 1%
+Phase1 send, ~0.025s, 0.10%
+DiT infer, ~25.3s, 96.20%
+Phase2 send, ~0.024s, 0.09%
+VAE Decode, ~0.31s, 1.20%
+total, ~26.3s, 100%
