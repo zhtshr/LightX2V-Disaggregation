@@ -1,0 +1,10 @@
+baseline
+GPUs, qpm
+4, 5.52
+8, 10.8
+
+vena
+GPUs, qpm
+4, 9.0
+8, 20.4
+16, 43.7

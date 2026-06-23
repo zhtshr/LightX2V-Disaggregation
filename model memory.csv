@@ -1,15 +1,21 @@
 Config, Weight Memory, Activation Memory
 Wan2.1-14B BF16 Baseline, 37.8 GB, ~42-48 GB
-Wan2.1-14B BF16 Disagg Enc, 9.6 GB, ~11-13 GB
-Wan2.1-14B BF16 Disagg DiT, 28.0 GB, ~31-36 GB
-Wan2.1-14B BF16 Disagg Dec, 0.2 GB, ~0.5-1 GB
-Wan2.1-14B INT8 Disagg Enc, 4.8 GB, ~6-8 GB
-Wan2.1-14B INT8 Disagg DiT, 14.0 GB, ~17-20 GB
-Wan2.1-14B INT8 Disagg Dec, 0.1 GB, ~0.5-1 GB
+Wan2.1-14B BF16 Enc, 9.6 GB, ~11-13 GB
+Wan2.1-14B BF16 Trans, 28.0 GB, ~31-36 GB
+Wan2.1-14B BF16 Dec, 0.2 GB, ~0.5-1 GB
+Wan2.1-14B INT8 Enc, 4.8 GB, ~6-8 GB
+Wan2.1-14B INT8 Trans, 14.0 GB, ~17-20 GB
+Wan2.1-14B INT8 Dec, 0.1 GB, ~0.5-1 GB
 Qwen-2512 BF16 Baseline, 58.1 GB, ~62-68 GB
-Qwen-2512 BF16 Disagg Enc, 16.9 GB, ~18-20 GB
-Qwen-2512 BF16 Disagg DiT, 40.9 GB, ~44-50 GB
-Qwen-2512 BF16 Disagg Dec, 0.3 GB, ~0.5-1 GB
-Qwen-2512 INT8 Disagg Enc, 8.5 GB, ~10-12 GB
-Qwen-2512 INT8 Disagg DiT, 20.5 GB, ~24-30 GB
-Qwen-2512 INT8 Disagg Dec, 0.2 GB, ~0.5-1 GB
+Qwen-2512 BF16 Enc, 16.9 GB, ~18-20 GB
+Qwen-2512 BF16 Trans, 40.9 GB, ~44-50 GB
+Qwen-2512 BF16 Dec, 0.3 GB, ~0.5-1 GB
+Qwen-2512 INT8 Enc, 8.5 GB, ~10-12 GB
+Qwen-2512 INT8 Trans, 20.5 GB, ~24-30 GB
+Qwen-2512 INT8 Dec, 0.2 GB, ~0.5-1 GB
+Hunyuan FP16 Emb, 2.4 GB, ~3-4 GB
+Hunyuan FP16 Trans, 157.6 GB, ~177-197 GB
+Hunyuan FP8 Emb, 1.2 GB, ~2-3 GB
+Hunyuan FP8 Trans, 78.8 GB, ~98-118 GB
+Hunyuan INT4 Emb, 0.6 GB, ~1-2 GB
+Hunyuan INT4 Trans, 39.4 GB, ~48-58 GB
