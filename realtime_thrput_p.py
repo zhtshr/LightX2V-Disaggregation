@@ -158,7 +158,7 @@ def plot_realtime_thrput(static161_csv: Path, static152_csv: Path) -> Path:
     static152_plot = static152_df.set_index("minute").reindex(all_minutes)
     dynamic_plot = dynamic_df.set_index("minute").reindex(all_minutes)
 
-    fig, ax_throughput = plt.subplots(figsize=(8, 4.5))
+    fig, ax_throughput = plt.subplots(figsize=(8, 3.4))
     
     # Throughput lines (capped at 11 QPM)
     smooth_x_161, smooth_y_161 = smooth_curve(all_minutes, static161_plot["throughput_rpm"])
@@ -211,7 +211,17 @@ def plot_realtime_thrput(static161_csv: Path, static152_csv: Path) -> Path:
 
     handles = l1 + l2 + l3
     labels = [h.get_label() for h in handles]
-    ax_throughput.legend(handles, labels, loc="upper left", bbox_to_anchor=(0, 1), frameon=False)
+    ax_throughput.legend(
+        handles,
+        labels,
+        loc="lower center",
+        bbox_to_anchor=(0.5, 0.98),
+        ncol=3,
+        frameon=False,
+        columnspacing=1.0,
+        handlelength=1.5,
+        handletextpad=0.4,
+    )
 
 
     fig.tight_layout()

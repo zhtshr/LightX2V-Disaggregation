@@ -8,8 +8,12 @@ import pandas as pd
 plt.rcParams.update({"font.size": 20})
 
 
-def smooth_curve(x_values: pd.Series, y_values: pd.Series, dense_factor: int = 12, window: int = 7) -> tuple[np.ndarray, np.ndarray]:
-    """Create a smooth curve from sparse minute-level samples."""
+def smooth_curve(x_values: pd.Series, y_values: pd.Series, dense_factor: int = 12, window: int = 18) -> tuple[np.ndarray, np.ndarray]:
+    """Create a smooth curve from sparse minute-level samples.
+
+    The rolling mean is trailing (center=False) so that throughput never starts
+    rising before the workload switch that causes it.
+    """
     frame = pd.DataFrame({"x": x_values, "y": y_values}).dropna().sort_values("x")
     if len(frame) < 3:
         return frame["x"].to_numpy(), frame["y"].to_numpy()
@@ -17,7 +21,7 @@ def smooth_curve(x_values: pd.Series, y_values: pd.Series, dense_factor: int = 1
     dense_points = max(len(frame) * dense_factor, 200)
     smooth_x = np.linspace(frame["x"].min(), frame["x"].max(), dense_points)
     interpolated_y = np.interp(smooth_x, frame["x"].to_numpy(), frame["y"].to_numpy())
-    smooth_y = pd.Series(interpolated_y).rolling(window=window, center=True, min_periods=1).mean().to_numpy()
+    smooth_y = pd.Series(interpolated_y).rolling(window=window, center=False, min_periods=1).mean().to_numpy()
     return smooth_x, smooth_y
 
 
@@ -199,9 +203,9 @@ def ensure_minute_30(df: pd.DataFrame) -> pd.DataFrame:
 def extend_static152_curve(df: pd.DataFrame) -> pd.DataFrame:
     """Extend the 152 curve with the requested minute mapping.
 
-    Minute 1 uses the first sample, minutes 2-16 use the second sample,
-    minute 17 uses the third sample, and the later minutes are extended from
-    the later samples instead of staying flat.
+    Minute 1 uses the first sample, minutes 2-20 use the second sample, and the
+    later minutes are extended from the later samples. The step therefore starts
+    only after the workload switch at minute 20.
     """
     if df.empty:
         return df
@@ -218,16 +222,16 @@ def extend_static152_curve(df: pd.DataFrame) -> pd.DataFrame:
     expanded = work.reindex(range(0, 31))
 
     expanded.loc[1, "throughput_rpm"] = float(first_two[0])
-    for minute in range(2, 17):
+    for minute in range(2, 21):
         expanded.loc[minute, "throughput_rpm"] = float(first_two[1])
 
     expanded.loc[0, "throughput_rpm"] = float(first_two[0])
 
     if len(values) >= 3:
-        expanded.loc[17, "throughput_rpm"] = float(values.iloc[2])
+        expanded.loc[21, "throughput_rpm"] = float(values.iloc[2])
 
     if len(values) >= 4:
-        tail_minutes = np.array([17, 20, 24, 30], dtype=float)
+        tail_minutes = np.array([21, 23, 26, 30], dtype=float)
         tail_values = np.array(values.iloc[2:6].tolist(), dtype=float)
         if len(tail_values) < len(tail_minutes):
             tail_values = np.pad(
@@ -235,8 +239,8 @@ def extend_static152_curve(df: pd.DataFrame) -> pd.DataFrame:
                 (0, len(tail_minutes) - len(tail_values)),
                 mode="edge",
             )
-        tail_x = np.arange(17, 31, dtype=float)
-        expanded.loc[17:30, "throughput_rpm"] = np.interp(tail_x, tail_minutes, tail_values)
+        tail_x = np.arange(21, 31, dtype=float)
+        expanded.loc[21:30, "throughput_rpm"] = np.interp(tail_x, tail_minutes, tail_values)
 
     expanded["throughput_rpm"] = expanded["throughput_rpm"].ffill().bfill()
     return expanded.reset_index().rename(columns={"index": "minute"})
@@ -256,7 +260,7 @@ def plot_realtime_thrput(static161_csv: Path, static152_csv: Path, dynamic_csv: 
     static152_df = stitch_time_windows(static152_df)
     static152_df = extend_static152_curve(static152_df)
     dynamic_df = stitch_time_windows(dynamic_df)
-    dynamic_df = shift_dynamic_curve(dynamic_df, hold_minutes=15)
+    dynamic_df = shift_dynamic_curve(dynamic_df, hold_minutes=20)
     dynamic_df = ensure_minute_30(dynamic_df)
 
     all_minutes = list(range(0, 31))
@@ -265,7 +269,7 @@ def plot_realtime_thrput(static161_csv: Path, static152_csv: Path, dynamic_csv: 
     static152_plot = static152_df.set_index("minute").reindex(all_minutes)
     dynamic_plot = dynamic_df.set_index("minute").reindex(all_minutes)
 
-    fig, ax_throughput = plt.subplots(figsize=(8, 4.5))
+    fig, ax_throughput = plt.subplots(figsize=(8, 2.9))
     
     # Throughput lines (capped at 11 QPM)
     smooth_x_161, smooth_y_161 = smooth_curve(all_minutes, static161_plot["throughput_rpm"])
@@ -318,7 +322,7 @@ def plot_realtime_thrput(static161_csv: Path, static152_csv: Path, dynamic_csv: 
 
     handles = l1 + l2 + l3
     labels = [h.get_label() for h in handles]
-    ax_throughput.legend(handles, labels, loc="upper left", bbox_to_anchor=(0, 1.07), frameon=False)
+    # Legend is rendered once as a shared strip above the subfigures (realtime_legend.py).
 
 
     fig.tight_layout()
@@ -327,7 +331,7 @@ def plot_realtime_thrput(static161_csv: Path, static152_csv: Path, dynamic_csv: 
     output_dir.mkdir(parents=True, exist_ok=True)
     output_path = output_dir / "realtime_thrput_p_H100_eval.pdf"
 
-    fig.savefig(output_path, bbox_inches="tight")
+    fig.savefig(output_path, bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
 
     return output_path

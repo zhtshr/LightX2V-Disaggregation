@@ -4,7 +4,13 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 
-plt.rcParams.update({"font.size": 26})
+plt.rcParams.update(
+    {
+        "font.size": 25,
+        "pdf.fonttype": 42,
+        "ps.fonttype": 42,
+    }
+)
 
 UTIL_BASE_COLOR = "#1f77b4"
 UTIL_VENA_COLOR = "#ff7f0e"
@@ -106,7 +112,7 @@ def plot_gpu_util(csv_path: Path) -> Path:
     output_dir.mkdir(parents=True, exist_ok=True)
     output_path = output_dir / f"{csv_path.stem}.pdf"
 
-    fig.savefig(output_path, bbox_inches="tight")
+    fig.savefig(output_path, bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
     return output_path
 
@@ -124,7 +130,7 @@ def plot_gpu_util_compare(base_csv_path: Path, vena_csv_path: Path) -> Path:
     base_time_min = base_df["time_from_start_s"] / 60.0
     vena_time_min = vena_df["time_from_start_s"] / 60.0
 
-    fig, ax1 = plt.subplots(figsize=(12, 6))
+    fig, ax1 = plt.subplots(figsize=(10, 4.6))
     ax2 = ax1.twinx()
 
     line1 = ax1.plot(
@@ -133,7 +139,7 @@ def plot_gpu_util_compare(base_csv_path: Path, vena_csv_path: Path) -> Path:
         color=UTIL_BASE_COLOR,
         linewidth=2.5,
         linestyle="-",
-        label="LightX2V GPU Util",
+        label="LightX2V Util",
     )
     line2 = ax1.plot(
         vena_time_min,
@@ -141,7 +147,7 @@ def plot_gpu_util_compare(base_csv_path: Path, vena_csv_path: Path) -> Path:
         color=UTIL_VENA_COLOR,
         linewidth=2.5,
         linestyle="-",
-        label="Vena GPU Util",
+        label="Vena Util",
     )
     line3 = ax2.plot(
         base_time_min,
@@ -149,7 +155,7 @@ def plot_gpu_util_compare(base_csv_path: Path, vena_csv_path: Path) -> Path:
         color=MEM_BASE_COLOR,
         linewidth=2.5,
         linestyle="--",
-        label="LightX2V GPU Mem",
+        label="LightX2V Mem",
     )
     line4 = ax2.plot(
         vena_time_min,
@@ -157,18 +163,19 @@ def plot_gpu_util_compare(base_csv_path: Path, vena_csv_path: Path) -> Path:
         color=MEM_VENA_COLOR,
         linewidth=2.5,
         linestyle="--",
-        label="Vena GPU Mem",
+        label="Vena Mem",
     )
 
     ax1.set_xlabel("Time from Start (min)")
-    ax1.set_ylabel("GPU Utilization (%)", color="black")
-    ax2.set_ylabel("GPU Memory (%)", color="black")
+    ax1.set_ylabel("GPU Util (%)", color="black")
+    ax2.set_ylabel("GPU Mem (%)", color="black")
 
     ax1.tick_params(axis="y", labelcolor="black")
     ax2.tick_params(axis="y", labelcolor="black")
     ax1.tick_params(axis="x")
     ax1.set_xlim(0, PLOT_DURATION_S / 60.0)
     ax1.set_xticks(list(range(0, 31, 5)))
+    ax2.set_ylim(0, 100)
 
     lines = line1 + line2 + line3 + line4
     labels = [line.get_label() for line in lines]
@@ -177,8 +184,11 @@ def plot_gpu_util_compare(base_csv_path: Path, vena_csv_path: Path) -> Path:
         labels,
         frameon=False,
         loc="lower center",
-        bbox_to_anchor=(0.5, 0.92),
+        bbox_to_anchor=(0.5, 1.02),
         ncol=2,
+        fontsize=24,
+        columnspacing=1.0,
+        handlelength=1.4,
     )
 
     ax1.grid(True, linestyle="--", linewidth=0.8, alpha=0.35)
@@ -188,7 +198,7 @@ def plot_gpu_util_compare(base_csv_path: Path, vena_csv_path: Path) -> Path:
     output_dir.mkdir(parents=True, exist_ok=True)
     output_path = output_dir / "gpu_util_compare.pdf"
 
-    fig.savefig(output_path, bbox_inches="tight")
+    fig.savefig(output_path, bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
     return output_path
 

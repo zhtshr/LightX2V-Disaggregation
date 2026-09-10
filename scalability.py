@@ -69,13 +69,15 @@ def parse_segmented_csv(csv_path: Path) -> tuple[dict[str, pd.DataFrame], str]:
     return parsed, metric_name
 
 
-def plot_scalability(csv_path: Path) -> Path:
+def plot_scalability(csv_path: Path, half: bool = False) -> Path:
     series_map, metric_name = parse_segmented_csv(csv_path)
 
     if not series_map:
         raise ValueError(f"No valid series parsed from: {csv_path}")
 
-    fig, ax = plt.subplots(figsize=(7.2, 3))
+    if half:
+        plt.rcParams.update({"font.size": 18})
+    fig, ax = plt.subplots(figsize=(3.6, 3.6) if half else (7.2, 3))
     colors = {
         "baseline": "#A6C8E8",
         "vena": "#FFD2A1",
@@ -86,7 +88,7 @@ def plot_scalability(csv_path: Path) -> Path:
     }
     display_labels = {
         "baseline": "Baseline",
-        "vena": "Disagg",
+        "vena": "Vena",
     }
     all_gpus = sorted({gpu for df in series_map.values() for gpu in df["GPUs"].tolist()})
     group_pitch = 0.75
@@ -116,6 +118,7 @@ def plot_scalability(csv_path: Path) -> Path:
                 f" {qps_value:.3g}",
                 va="center",
                 ha="left",
+                fontsize=14 if half else None,
             )
 
     ax.set_xlabel(metric_name.upper())
@@ -132,20 +135,37 @@ def plot_scalability(csv_path: Path) -> Path:
     ax.spines["right"].set_visible(False)
     ax.spines["left"].set_linewidth(1.0)
     ax.spines["bottom"].set_linewidth(1.0)
-    ax.legend(
-        loc="lower right",
-        bbox_to_anchor=(1.1, 0.02),
-        frameon=False,
-        handlelength=1.8,
-        handletextpad=0.6,
-    )
-    fig.tight_layout()
+    if half:
+        ax.legend(
+            loc="lower center",
+            bbox_to_anchor=(0.5, 0.98),
+            ncol=2,
+            frameon=False,
+            handlelength=1.4,
+            handletextpad=0.4,
+            columnspacing=0.8,
+            fontsize=16,
+        )
+    else:
+        ax.legend(
+            loc="lower right",
+            bbox_to_anchor=(1.1, 0.02),
+            frameon=False,
+            handlelength=1.8,
+            handletextpad=0.6,
+        )
+    if half:
+        # Reserve headroom for the top legend before the tight crop.
+        fig.tight_layout(rect=[0, 0, 1, 0.88])
+    else:
+        fig.tight_layout()
 
     output_dir = csv_path.parent / "figures"
     output_dir.mkdir(parents=True, exist_ok=True)
-    output_path = output_dir / f"{csv_path.stem}.pdf"
+    suffix = "_half" if half else ""
+    output_path = output_dir / f"{csv_path.stem}{suffix}.pdf"
 
-    fig.savefig(output_path, bbox_inches="tight")
+    fig.savefig(output_path, bbox_inches="tight", pad_inches=0.02)
     plt.close()
 
     return output_path
@@ -159,13 +179,18 @@ def main() -> None:
         default="scalability_wan22_A10_4step.csv",
         help="Input CSV path (default: scalability_wan22_A10_4step.csv)",
     )
+    parser.add_argument(
+        "--half",
+        action="store_true",
+        help="render at half-column size (for side-by-side subfigures)",
+    )
     args = parser.parse_args()
 
     csv_path = Path(args.csv)
     if not csv_path.is_absolute():
         csv_path = Path(__file__).resolve().parent / csv_path
 
-    out = plot_scalability(csv_path)
+    out = plot_scalability(csv_path, half=args.half)
     print(f"Saved: {out}")
 
 

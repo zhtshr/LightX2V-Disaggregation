@@ -8,14 +8,15 @@ import pandas as pd
 
 SERIES_ORDER = ["baseline", "vena"]
 DEFAULT_CSVS = [
+    "scalability_wan21_A10_4step.csv",
     "scalability_wan22_A10_4step.csv",
-    "scalability_wan22_A10_50step.csv",
+    "scalability_wan22_4090_4step.csv",
     "scalability_qwen_4090_8step.csv",
 ]
 
 plt.rcParams.update(
     {
-        "font.size": 20,
+        "font.size": 24,
         "pdf.fonttype": 42,
         "ps.fonttype": 42,
     }
@@ -91,7 +92,7 @@ def plot_scalability(csv_path: Path) -> Path:
     }
     display_labels = {
         "baseline": "LightX2V",
-        "vena": "Disagg",
+        "vena": "Vena",
     }
 
     all_gpus = sorted({gpu for df in series_map.values() for gpu in df["GPUs"].tolist()})
@@ -132,6 +133,7 @@ def plot_scalability(csv_path: Path) -> Path:
         [x_positions[gpu] for gpu in all_gpus],
         [int(gpu) if float(gpu).is_integer() else gpu for gpu in all_gpus],
     )
+    ax.yaxis.set_major_locator(plt.MaxNLocator(integer=True, nbins=5))
     ax.tick_params(axis="y")
     ax.grid(axis="y", linestyle="--", linewidth=0.8, alpha=0.5)
     ax.set_axisbelow(True)
@@ -147,7 +149,7 @@ def plot_scalability(csv_path: Path) -> Path:
     output_dir.mkdir(parents=True, exist_ok=True)
     output_path = output_dir / f"{csv_path.stem}_eval.pdf"
 
-    fig.savefig(output_path, bbox_inches="tight")
+    fig.savefig(output_path, bbox_inches="tight", pad_inches=0.02)
     plt.close()
 
     return output_path

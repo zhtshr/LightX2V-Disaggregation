@@ -20,7 +20,7 @@ def main() -> None:
     parser.add_argument("--show", action="store_true", help="Show interactive preview after saving")
     args = parser.parse_args()
 
-    plt.rcParams.update({"font.size": 28})
+    plt.rcParams.update({"font.size": 32, "pdf.fonttype": 42, "ps.fonttype": 42})
 
     csv_path = Path(__file__).with_name("model memory.csv")
     df = pd.read_csv(csv_path)
@@ -34,6 +34,10 @@ def main() -> None:
         "Hunyuan FP8",
         "Hunyuan INT4",
     ]
+    # All seven configurations are shown; the precision of each bar is documented in
+    # the LaTeX caption instead of being printed inside the bars, which keeps the
+    # half-column rendering legible.
+    SLIM = False
     display_meta = {
         "Wan2.1-14B BF16": ("Wan", "BF16"),
         "Wan2.1-14B INT8": ("Wan", "INT8"),
@@ -60,8 +64,11 @@ def main() -> None:
         if matched_cfg and matched_part:
             data[matched_cfg][matched_part] = value
 
-    group_centers = {"Wan": 0.0, "Qwen": 0.9, "Hunyuan": 2.0}
+    group_centers = {"Wan": 0.0, "Qwen": 1.05, "Hunyuan": 2.45}
     quant_offsets = {"BF16": -0.18, "INT8": 0.18, "FP16": -0.36, "FP8": 0.0, "INT4": 0.36}
+    if SLIM:
+        group_centers = {"Wan": 0.0, "Qwen": 0.75, "Hunyuan": 1.85}
+        quant_offsets = {"BF16": 0.0, "INT8": 0.0, "FP16": -0.22, "FP8": 0.0, "INT4": 0.22}
     x = [group_centers[display_meta[c][0]] + quant_offsets[display_meta[c][1]] for c in targets]
     bar_width = 0.32
     emb = [data[c]["Emb"] for c in targets]
@@ -76,7 +83,7 @@ def main() -> None:
         2,
         1,
         sharex=True,
-        figsize=(12, 6),
+        figsize=(6.1, 3.8),
         gridspec_kw={"height_ratios": [0.4, 3.2], "hspace": 0.05},
     )
     ax_top, ax_bottom = axes[0], axes[1]
@@ -168,49 +175,18 @@ def main() -> None:
     for y in gpu_y_levels:
         if y > low_max:
             continue
-        ax_bottom.axhline(y=y, color="red", linestyle="--", linewidth=1.5, alpha=0.8)
+        ax_bottom.axhline(y=y, color="red", linestyle="--", linewidth=2.0)
     totals = [emb[i] + enc[i] + trans[i] + dec[i] for i in range(len(x))]
-
-    for i, cfg in enumerate(targets):
-        _, quant = display_meta[cfg]
-        ax_bottom.text(
-            x[i],
-            12,
-            quant,
-            ha="center",
-            va="center",
-            color="black",
-        )
-        if totals[i] <= low_max:
-            ax_bottom.text(
-                x[i],
-                totals[i] + 1.2,
-                f"{totals[i]:.1f}",
-                ha="center",
-                va="bottom",
-                color="black",
-            )
-        else:
-            t = min(totals[i], y_cap)
-            y_top = high_min + (t - low_max) * scale
-            ax_top.text(
-                x[i] + bar_width / 2,
-                y_top - 4,
-                f"{totals[i]:.1f}",
-                ha="left",
-                va="center",
-                color="black",
-            )
 
     model_x = [group_centers["Wan"], group_centers["Qwen"], group_centers["Hunyuan"]]
     ax_bottom.set_xticks(model_x)
-    ax_bottom.set_xticklabels(["Wan", "Qwen", "Hunyuan"])
-    ax_bottom.tick_params(axis="x", pad=12)
+    ax_bottom.set_xticklabels(["Wan", "Qwen", "Hunyuan"], fontsize=28)
+    ax_bottom.tick_params(axis="x", pad=8)
 
     ax_bottom.grid(axis="y", linestyle="--", linewidth=0.8, alpha=0.35)
     ax_top.grid(axis="y", linestyle="--", linewidth=0.8, alpha=0.35)
-    ax_bottom.set_xlim(-0.45, 2.68)
-    ax_top.set_xlim(-0.45, 2.68)
+    ax_bottom.set_xlim(-0.45, 3.05)
+    ax_top.set_xlim(-0.45, 3.05)
     ax_bottom.set_ylabel("GB")
     ax_top.set_ylabel("")
     legend_handles = [
@@ -219,22 +195,25 @@ def main() -> None:
         plt.Rectangle((0, 0), 1, 1, color=colors["Trans"], hatch=hatches["Trans"], ec="#333", lw=0.8),
         plt.Rectangle((0, 0), 1, 1, color=colors["Dec"], hatch=hatches["Dec"], ec="#333", lw=0.8),
     ]
-    ax_top.legend(
+    fig.legend(
         legend_handles,
         ["Emb", "Enc", "Trans", "Dec"],
-        loc="upper center",
-        bbox_to_anchor=(0.5, 2.4),
-        ncol=4,
+        loc="lower center",
+        bbox_to_anchor=(0.5, 1.0),
+        ncol=2,
         frameon=False,
-        columnspacing=1.5,
+        columnspacing=1.0,
         handletextpad=0.35,
-        handlelength=1.5,
+        handlelength=1.4,
+        labelspacing=0.25,
     )
-    fig.tight_layout(rect=[0.02, 0.08, 0.98, 0.84])
+    # tight_layout cannot handle the broken-axis pair; reserve the margins explicitly.
+    # No value labels are drawn above the panels, so the legend can sit close to them.
+    fig.subplots_adjust(left=0.19, right=0.97, bottom=0.13, top=0.985)
 
     output_dir = csv_path.parent / "figures"
     output_dir.mkdir(parents=True, exist_ok=True)
-    plt.savefig(output_dir / "model_memory.pdf", bbox_inches="tight")
+    plt.savefig(output_dir / "model_memory.pdf", bbox_inches="tight", pad_inches=0.02)
     if args.show:
         plt.show()
     plt.close(fig)

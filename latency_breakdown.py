@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from pathlib import Path
 import re
 
@@ -5,7 +7,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 
-plt.rcParams.update({"font.size": 18})
+plt.rcParams.update({"font.size": 16})
 
 
 def parse_time_value(value: str) -> float:
@@ -42,7 +44,7 @@ def main() -> None:
 
     datasets = [
         ("baseline", Path(__file__).with_name("latency_breakdown_base.csv")),
-        ("Disagg", Path(__file__).with_name("latency_breakdown.csv")),
+        ("Vena", Path(__file__).with_name("latency_breakdown.csv")),
     ]
     parsed_data = []
     category_order: list[str] = []
@@ -66,7 +68,7 @@ def main() -> None:
 
     colors = {
         "baseline": "#A6C8E8",
-        "Disagg": "#FFD2A1",
+        "Vena": "#FFD2A1",
     }
     category_colors = {
         "Model": "#D9C2E9",
@@ -83,7 +85,7 @@ def main() -> None:
         "Decode": "\\",
     }
 
-    fig, ax = plt.subplots(figsize=(6.4, 3))
+    fig, ax = plt.subplots(figsize=(6.4, 2.2))
     x_positions = [0, 1]
     bar_width = 0.56
 
@@ -126,7 +128,7 @@ def main() -> None:
     ax.set_xlim(-0.6, 1.6)
     ax.set_ylim(0, max_total_time * 1.14)
     ax.set_ylabel("Time (s)")
-    ax.set_xticks(x_positions, ["Baseline", "Disagg"])
+    ax.set_xticks(x_positions, ["Baseline", "Vena"])
     ax.tick_params(axis="y")
     ax.grid(axis="y", linestyle="--", alpha=0.35, linewidth=0.6)
     ax.set_axisbelow(True)
@@ -166,7 +168,7 @@ def main() -> None:
     plt.tight_layout()
     output_path = Path(__file__).with_name("figures") / "latency_breakdown.pdf"
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    plt.savefig(output_path, bbox_inches="tight")
+    plt.savefig(output_path, bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
 
 

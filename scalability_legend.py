@@ -49,7 +49,7 @@ def main() -> None:
     output_dir = Path(__file__).resolve().parent / "figures"
     output_dir.mkdir(parents=True, exist_ok=True)
     output_path = output_dir / "scalability_legend.pdf"
-    fig.savefig(output_path, bbox_inches="tight")
+    fig.savefig(output_path, bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
     print(f"Saved: {output_path}")
 

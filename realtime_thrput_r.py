@@ -146,7 +146,7 @@ def plot_realtime_thrput(static_csv: Path) -> Path:
     static_plot = static_df.set_index("minute").reindex(all_minutes)
     dynamic_plot = dynamic_df.set_index("minute").reindex(all_minutes)
 
-    fig, ax_throughput = plt.subplots(figsize=(8, 4))
+    fig, ax_throughput = plt.subplots(figsize=(8, 2.7))
     
     # Throughput lines
     smooth_x_static, smooth_y_static = smooth_curve(all_minutes, static_plot["throughput_rpm"])
@@ -170,7 +170,7 @@ def plot_realtime_thrput(static_csv: Path) -> Path:
         marker="o",
         markevery=marker_step_static,
         label="Vena-Static",
-        color="#1f77b4",
+        color="#ff7f0e",
     )
 
     ax_throughput.set_xlabel("Minute Since Start")
@@ -183,7 +183,7 @@ def plot_realtime_thrput(static_csv: Path) -> Path:
 
     handles = l1 + l2
     labels = [h.get_label() for h in handles]
-    ax_throughput.legend(handles, labels, loc="upper left", bbox_to_anchor=(0, 1), frameon=False)
+    # Legend is rendered once as a shared strip above the subfigures (realtime_legend.py).
 
     fig.tight_layout()
 
@@ -191,7 +191,7 @@ def plot_realtime_thrput(static_csv: Path) -> Path:
     output_dir.mkdir(parents=True, exist_ok=True)
     output_path = output_dir / "realtime_thrput_r.pdf"
 
-    fig.savefig(output_path, bbox_inches="tight")
+    fig.savefig(output_path, bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
 
     return output_path

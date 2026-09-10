@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 
-plt.rcParams.update({"font.size": 28})
+plt.rcParams.update({"font.size": 25})
 
 
 def load_latency_data(csv_path: Path) -> pd.DataFrame:
@@ -41,7 +41,7 @@ def plot_latency(csv_path: Path) -> Path:
     ]
     strategies = ["async", "sync"]
     colors = {"async": "#A6C8E8", "sync": "#FFD2A1"}
-    label_map = {"async": "Async", "sync": "Sync"}
+    label_map = {"async": "Vena", "sync": "Vena-Sync"}
     hatches = {"async": "/", "sync": "x"}
 
     pivot = (
@@ -53,7 +53,7 @@ def plot_latency(csv_path: Path) -> Path:
     x = range(len(labels))
     width = 0.36
 
-    plt.figure(figsize=(10, 6))
+    plt.figure(figsize=(10, 4.4))
     for idx, strategy in enumerate(strategies):
         values = pivot[strategy].to_list()
         offsets = [i + (idx - 0.5) * width for i in x]
@@ -74,7 +74,7 @@ def plot_latency(csv_path: Path) -> Path:
                 f"{value:.1f}",
                 ha="center",
                 va="bottom",
-                fontsize=28,
+                fontsize=25,
             )
 
     # compute No Latency y as the maximum QPM across all bars (so the line is at/above the highest bar)
@@ -87,23 +87,23 @@ def plot_latency(csv_path: Path) -> Path:
 
     plt.axhline(y=no_latency_y, color="red", linestyle="--", linewidth=2)
     plt.text(
-        len(labels) - 0.45,
-        no_latency_y - 0.26,
+        len(labels) - 0.55,
+        no_latency_y - 0.13,
         "Ideal",
         color="red",
-        fontsize=28,
+        fontsize=25,
         ha="right",
         va="bottom",
         bbox=dict(facecolor="white", alpha=0.7, edgecolor="none", pad=1),
     )
 
-    plt.xticks(list(x), labels, fontsize=28)
-    plt.yticks(fontsize=28)
+    plt.xticks(list(x), labels, fontsize=25)
+    plt.yticks(fontsize=25)
     plt.ylim(top=5)
-    plt.xlabel("Network Latency Setting", fontsize=28)
-    plt.ylabel("QPM", fontsize=28)
+    plt.xlabel("Network Latency Setting", fontsize=25)
+    plt.ylabel("QPM", fontsize=25)
     # place legend above the plot, centered
-    plt.legend(loc="upper center", bbox_to_anchor=(0.55, 1.2), ncol=2, frameon=False, fontsize=28)
+    plt.legend(loc="upper center", bbox_to_anchor=(0.55, 1.38), ncol=2, frameon=False, fontsize=25)
     plt.tight_layout()
 
     output_dir = csv_path.parent / "figures"
